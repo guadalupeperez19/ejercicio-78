@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ejercicio 78 - Petición POST</title>
+    <style>
+        body { font-family: sans-serif; padding: 24px; }
+        input, button { padding: 8px 12px; margin-right: 6px; }
+        pre { background: #111827; color: #e5e7eb; padding: 14px; border-radius: 8px; margin-top: 14px; }
+    </style>
+</head>
+<body>
+    <h1>Ejercicio 78: POST /api/tareas (201 Created)</h1>
+    <input type="text" id="tituloTarea" placeholder="Título de la nueva tarea">
+    <button id="btnCrear">Enviar POST</button>
+    <p id="estado-post"></p>
+    <pre id="lista-memoria"></pre>
+
+    <script>
+        const tareasMemoria = [
+            { id: 1, titulo: "Configurar entorno de desarrollo" }
+        ];
+        let proximoId = 2;
+
+        function postTareas(body) {
+            if (!body || !body.titulo || !body.titulo.trim()) {
+                return { status: 400, error: "El campo titulo es obligatorio." };
+            }
+            const nuevaTarea = {
+                id: proximoId++,
+                titulo: body.titulo.trim()
+            };
+            tareasMemoria.push(nuevaTarea);
+            return { status: 201, data: nuevaTarea };
+        }
+
+        function actualizarVista() {
+            document.getElementById("lista-memoria").textContent = JSON.stringify(tareasMemoria, null, 2);
+        }
+
+        document.getElementById("btnCrear").addEventListener("click", () => {
+            const input = document.getElementById("tituloTarea");
+            const res = postTareas({ titulo: input.value });
+            document.getElementById("estado-post").textContent =
+                res.status === 201
+                    ? `Status 201 Created: tarea #${res.data.id} agregada.`
+                    : `Status ${res.status}: ${res.error}`;
+            input.value = "";
+            actualizarVista();
+        });
+
+        actualizarVista();
+    </script>
+</body>
+</html>
